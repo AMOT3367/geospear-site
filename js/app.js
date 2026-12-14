@@ -148,3 +148,9 @@ if('IntersectionObserver' in window){
   new IntersectionObserver(function(es){visible=es[0].isIntersecting;if(visible&&mode==='3d')start3D()},{rootMargin:'400px 0px'}).observe(wrap);
 }else{visible=true;start3D()}
 })();
+/* specs: prototype P1 / full-size tabs */
+(function(){var seg=document.getElementById('specSeg');if(!seg)return;var note=document.getElementById('stageNote');
+seg.addEventListener('click',function(ev){var b=ev.target.closest('button');if(!b)return;var st=b.dataset.stage;
+seg.querySelectorAll('button').forEach(function(x){var on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-selected',on?'true':'false')});
+document.querySelectorAll('.spec-grid[data-stage]').forEach(function(g){var show=g.dataset.stage===st;g.hidden=!show;if(show){g.querySelectorAll('.reveal').forEach(function(r){r.classList.add('in')})}});
+if(note)note.textContent=note.dataset[st];});})();
