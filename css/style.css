@@ -226,3 +226,7 @@ h3{font-size:19px;letter-spacing:-.01em;font-weight:600;margin:0 0 8px}
 .roadmap{grid-template-columns:1fr}
 .lb-nav{top:auto;bottom:22px}.lb-nav.prev{left:calc(50% - 56px)}.lb-nav.next{right:calc(50% - 56px)}
 }
+
+.g-item.cu{grid-column:span 2}
+@media (max-width:1100px){.g-item.cu{grid-column:span 1}.g-item.cu:last-child{grid-column:span 2}}
+@media (max-width:700px){.g-item.cu,.g-item.cu:last-child{grid-column:span 1}}
