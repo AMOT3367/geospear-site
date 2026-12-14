@@ -169,7 +169,9 @@ h3{font-size:19px;letter-spacing:-.01em;font-weight:600;margin:0 0 8px}
 
 /* team */
 .person{display:flex;gap:22px;align-items:flex-start}
-.avatar{flex:none;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line2);background:radial-gradient(circle at 30% 30%,#1b1f26,#0a0b0e);font-size:15px;color:var(--tx)}
+.avatar{flex:none;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line2);background:radial-gradient(circle at 30% 30%,#1b1f26,#0a0b0e);font-size:15px;color:var(--tx3)}
+.team-row{margin-top:18px}
+.person .card-k{margin:0 0 6px!important}
 .role{font-size:11px!important;text-transform:uppercase;color:var(--red)!important;margin:0 0 12px!important}
 
 /* footer */
