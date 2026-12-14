@@ -14,13 +14,14 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preload" as="image" type="image/avif" imagesrcset="img/dark_hero_800.avif 800w, img/dark_hero_1600.avif 1600w, img/dark_hero_2560.avif 2560w" imagesizes="100vw">
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="mission/mission.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="nav" id="nav">
   <a class="wordmark" href="#top" aria-label="GEOSPEAR home"><span class="wm-mark" aria-hidden="true"></span>GEOSPEAR</a>
   <nav class="nav-links" id="navLinks" aria-label="Primary">
-    <a href="#platform">Platform</a><a href="#viewer360">360°</a><a href="#specs">Specs</a><a href="#missions">Missions</a><a href="#technology">Technology</a><a href="#gallery">Gallery</a><a href="#team">Team</a>
+    <a href="#platform">Platform</a><a href="#viewer360">360°</a><a href="#specs">Specs</a><a href="#missions">Missions</a><a href="#mission">Mission sim</a><a href="#technology">Technology</a><a href="#gallery">Gallery</a><a href="#team">Team</a>
   </nav>
   <p class="nav-status"><span class="dot"></span>Prototype · Phase 1</p>
   <button class="nav-toggle" id="navToggle" aria-label="Menu" aria-expanded="false"><span></span><span></span></button>
@@ -129,8 +130,70 @@
   <p class="fine">* Possible security use is subject to Australian export controls and other applicable regulations.</p>
 </section>
 
+<section class="section msim" id="mission">
+  <div class="sec-head reveal">
+    <p class="kicker mono">05 / Mission simulation</p>
+    <h2>Seven dams. One paddock. <span class="thin">One battery.</span></h2>
+    <p class="sub">A simulated farm survey flown over real cattle country in north Queensland. GEOSPEAR lifts off its pad, transitions to the wing, counts cattle across a paddock, loiters over seven stock dams to check water levels, then flies home and settles back onto the same pad.</p>
+    <div class="ms-tags"><span class="ms-sim" style="margin-right:10px">Simulated concept</span><span class="tag tag-t">Target</span>150 km route&nbsp;&nbsp;<span class="tag tag-e" style="margin-left:6px">Est.</span>speeds, altitudes, battery &amp; timings</div>
+  </div>
+
+  <div class="ms-wrap reveal" id="msWrap">
+    <div class="ms-stage" id="msStage" tabindex="0" aria-label="Interactive simulated mission map. Drag to pan, scroll to zoom.">
+      <canvas id="msBase"></canvas>
+      <canvas id="msOver"></canvas>
+      <div class="ms-vig"></div>
+      <p class="ms-attr">Imagery © Esri, Maxar, Earthstar Geographics, and the GIS User Community · Contours from AWS Terrain Tiles · Dams: DEA Waterbodies, Geoscience Australia (CC BY 4.0)</p>
+    </div>
+
+    <div class="ms-hud ms-glass" id="msHud" aria-live="off">
+      <div class="ms-hud-top"><span class="ms-phn" id="msPhn">Phase 1 / 8</span><span class="ms-sim">Sim</span></div>
+      <div class="ms-ph" id="msPh">Vertical take-off</div>
+      <div class="ms-task" id="msTask">—</div>
+      <div class="ms-grid">
+        <div><span>Alt AGL<i class="tag tag-e">Est.</i></span><b id="msAlt">0<small>m</small></b></div>
+        <div><span>Airspeed<i class="tag tag-e">Est.</i></span><b id="msSpd">0<small>m/s</small></b></div>
+        <div><span>Distance<i class="tag tag-t">Target</i></span><b id="msDist">0.0<small>/ 150 km</small></b></div>
+        <div><span>Mission time</span><b id="msEl">00:00:00</b></div>
+        <div><span>Battery<i class="tag tag-e">Est.</i></span><b id="msBat">100<small>%</small></b><div class="ms-bat" id="msBatBar"><i></i></div></div>
+        <div><span>Terrain</span><b id="msGnd">0<small>m AMSL</small></b></div>
+      </div>
+      <div class="ms-extra" id="msExtra"><p><span id="msExL">Head counted</span><b id="msExV">0</b></p><div class="ms-prog"><i id="msExP"></i></div></div>
+    </div>
+
+    <div class="ms-top-r">
+      <div class="seg" role="group" aria-label="Camera"><button class="on" data-cam="follow">Follow</button><button data-cam="overview">Overview</button></div>
+    </div>
+
+    <div class="ms-wps ms-glass" id="msWps"><h4>Mission plan</h4></div>
+
+    <div class="ms-card ms-glass" id="msCard" role="dialog" aria-live="polite"><button class="x" id="msCardX" aria-label="Close">×</button><div id="msCardB"></div></div>
+
+    <div class="ms-bottom ms-glass">
+      <button class="ms-play" id="msPlay" aria-label="Play"><svg viewBox="0 0 16 16" id="msPlayI"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg></button>
+      <div class="ms-tl">
+        <canvas class="ms-strip" id="msStrip" aria-hidden="true"></canvas>
+        <input class="ms-range" id="msRange" type="range" min="0" max="100" step="1" value="0" aria-label="Mission timeline">
+      </div>
+      <div class="ms-right">
+        <div class="ms-time"><b id="msTNow">T+00:00:00</b> / <span id="msTEnd">--:--:--</span></div>
+        <div class="seg" role="group" aria-label="Playback speed"><button class="on" data-spd="1">1×</button><button data-spd="5">5×</button><button data-spd="20">20×</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ms-legend reveal">
+    <span><i></i>Flown path</span><span><i class="pl"></i>Planned route</span><span><i class="ct"></i>Contours, 10 m (50 m bold)</span><span><i class="wt"></i>Mapped dam extent</span><span><i class="cw"></i>Counted head</span>
+  </div>
+  <div class="ms-notes reveal">
+    <p><b>Simulated concept mission.</b> Water levels, headcount, cattle positions, speeds, altitudes, battery and timings are illustrative and generated for this demo. They are not measured results. Playback 1× runs at 20× real time.</p>
+    <p><b>150 km is a Target.</b> It sits beyond the current prototype configuration's Est. range and assumes a future longer-range battery and airframe setup. The mission keeps a ~20% landing reserve (Est.).</p>
+    <p><b>Real places, real data.</b> Dam waypoints are real stock dams south of Charters Towers, Qld, located from DEA Waterbodies (Landsat-derived). Contours come from public elevation tiles. Satellite imagery is loaded live from Esri World Imagery.</p>
+  </div>
+</section>
+
 <section class="section tech" id="technology">
-  <div class="sec-head reveal"><p class="kicker mono">05 / Technology</p><h2>Simple to build. Serious to fly.</h2></div>
+  <div class="sec-head reveal"><p class="kicker mono">06 / Technology</p><h2>Simple to build. Serious to fly.</h2></div>
   <div class="split rev">
     <div class="split-media reveal"><picture>
 <source type="image/avif" srcset="img/dark_underside_800.avif 800w, img/dark_underside_1600.avif 1600w, img/dark_underside_2560.avif 2560w" sizes="(max-width: 900px) 100vw, 55vw">
@@ -149,7 +212,7 @@
 </section>
 
 <section class="section specs" id="specs">
-  <div class="sec-head reveal"><p class="kicker mono">06 / Specifications</p><h2>Specification rundown.</h2>
+  <div class="sec-head reveal"><p class="kicker mono">07 / Specifications</p><h2>Specification rundown.</h2>
   <p class="sub">Prototype figures. Each value is tagged with its source:
   <span class="tag tag-m">Model</span> measured from the CAD model ·
   <span class="tag tag-s">Sheet</span> from the GEOSPEAR design sheet ·
@@ -179,7 +242,7 @@
 </section>
 
 <section class="section gallery" id="gallery">
-  <div class="sec-head reveal row"><div><p class="kicker mono">07 / Gallery</p><h2>Studio renders.</h2></div>
+  <div class="sec-head reveal row"><div><p class="kicker mono">08 / Gallery</p><h2>Studio renders.</h2></div>
   <div class="seg" id="galSeg" role="tablist"><button data-env="dark" class="on">Dark studio</button><button data-env="white">White studio</button></div></div>
   <div class="g-grid" id="gGrid"><figure class="g-item reveal" data-env="dark" >
 <button class="g-btn" data-full="img/dark_hero_2560.webp" data-caption="Three-quarter view · Dark studio" aria-label="Open Three-quarter view, dark studio"><picture>
@@ -269,7 +332,7 @@
 <img src="img/dark_top_1600.jpg" width="1600" height="900" alt="GEOSPEAR top planform" loading="lazy" decoding="async">
 </picture></div>
     <div class="sov-copy">
-      <p class="kicker mono">08 / Sovereign capability</p>
+      <p class="kicker mono">09 / Sovereign capability</p>
       <h2>Made here. Supported here.</h2>
       <p>Relying on offshore supply chains brings security risks, delays and exposure to disrupted trade. GEOSPEAR treats hardware, software and manufacturability as one problem from day one. The goal is an affordable, locally controlled platform built for Australian conditions.</p>
       <p>The long-term plan is a sovereign Australian facility that designs, builds and supports a family of autonomous aircraft and ground vehicles for domestic and export markets.</p>
@@ -284,7 +347,7 @@
 </section>
 
 <section class="section team" id="team">
-  <div class="sec-head reveal"><p class="kicker mono">09 / Team</p><h2>The people behind it.</h2></div>
+  <div class="sec-head reveal"><p class="kicker mono">10 / Team</p><h2>The people behind it.</h2></div>
   <div class="cards two">
     <article class="card person reveal"><div class="avatar" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.8 20.2c.9-3.8 3.8-5.8 7.2-5.8s6.3 2 7.2 5.8"/></svg></div><div><p class="mono card-k">Founder</p><h3>Founder Name</h3><p class="mono role">Role / Title</p><p>Short bio coming soon.</p></div></article>
     <article class="card person reveal d1"><div class="avatar" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.8 20.2c.9-3.8 3.8-5.8 7.2-5.8s6.3 2 7.2 5.8"/></svg></div><div><p class="mono card-k">Co-Founder</p><h3>Founder Name</h3><p class="mono role">Role / Title</p><p>Short bio coming soon.</p></div></article>
@@ -315,5 +378,13 @@
 <script src="lib/DRACOLoader.js" defer></script>
 <script src="lib/RoomEnvironment.js" defer></script>
 <script src="js/app.js" defer></script>
+<script>
+/* lazy-load the mission simulation script + data when the section approaches */
+(function(){var sec=document.getElementById('mission'),done=false;if(!sec)return;
+function load(){if(done)return;done=true;var l=document.createElement('link');l.rel='preconnect';l.href='https://server.arcgisonline.com';l.crossOrigin='';document.head.appendChild(l);
+var s=document.createElement('script');s.src='mission/mission.js';s.async=true;document.body.appendChild(s);}
+if(location.hash==='#mission'||!('IntersectionObserver' in window)){load();return;}
+var io=new IntersectionObserver(function(es){if(es[0].isIntersecting){io.disconnect();load();}},{rootMargin:'900px 0px'});io.observe(sec);})();
+</script>
 </body>
 </html>

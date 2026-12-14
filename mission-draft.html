@@ -2,93 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>GEOSPEAR | Mission Simulation (draft)</title>
-<meta name="robots" content="noindex, nofollow">
-<meta name="description" content="Draft: simulated GEOSPEAR farm survey mission.">
-<meta name="theme-color" content="#06070a">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://server.arcgisonline.com" crossorigin>
-<link rel="stylesheet" href="css/style.css">
-<link rel="stylesheet" href="mission/mission.css">
+<title>GEOSPEAR | Mission simulation</title>
+<meta http-equiv="refresh" content="0; url=index.html#mission">
+<link rel="canonical" href="https://amot3367.github.io/geospear-site/index.html#mission">
+<script>location.replace('index.html#mission');<\/script>
 </head>
-<body>
-<header class="nav" id="nav"><a class="wordmark" href="index.html#top" aria-label="GEOSPEAR home"><span class="wm-mark" aria-hidden="true"></span>GEOSPEAR</a><nav class="nav-links" id="navLinks" aria-label="Primary"><a href="index.html#platform">Platform</a><a href="index.html#viewer360">360°</a><a href="index.html#specs">Specs</a><a href="index.html#missions">Missions</a><a href="index.html#technology">Technology</a><a href="index.html#gallery">Gallery</a><a href="index.html#team">Team</a></nav><p class="nav-status"><span class="dot"></span>Prototype · Phase 1</p><button class="nav-toggle" id="navToggle" aria-label="Menu" aria-expanded="false"><span></span><span></span></button></header>
-
-<main>
-<section class="section msim" id="mission-sim" style="padding-top:clamp(110px,12vw,150px)">
-  <div class="sec-head">
-    <p class="ms-draft">Draft preview · not linked from the site · for review</p>
-    <p class="kicker mono">04b / Mission simulation</p>
-    <h2>Seven dams. One paddock. <span class="thin">One battery.</span></h2>
-    <p class="sub">A simulated farm survey flown over real cattle country in north Queensland. GEOSPEAR lifts off its pad, transitions to the wing, counts cattle across a paddock, loiters over seven stock dams to check water levels, then flies home and settles back onto the same pad.</p>
-    <div class="ms-tags"><span class="ms-sim" style="margin-right:10px">Simulated concept</span><span class="tag tag-t">Target</span>150 km route&nbsp;&nbsp;<span class="tag tag-e" style="margin-left:6px">Est.</span>speeds, altitudes, battery &amp; timings</div>
-  </div>
-
-  <div class="ms-wrap" id="msWrap">
-    <div class="ms-stage" id="msStage" tabindex="0" aria-label="Interactive simulated mission map. Drag to pan, scroll to zoom.">
-      <canvas id="msBase"></canvas>
-      <canvas id="msOver"></canvas>
-      <div class="ms-vig"></div>
-      <p class="ms-attr">Imagery © Esri, Maxar, Earthstar Geographics, and the GIS User Community · Contours from AWS Terrain Tiles · Dams: DEA Waterbodies, Geoscience Australia (CC BY 4.0)</p>
-    </div>
-
-    <div class="ms-hud ms-glass" id="msHud" aria-live="off">
-      <div class="ms-hud-top"><span class="ms-phn" id="msPhn">Phase 1 / 8</span><span class="ms-sim">Sim</span></div>
-      <div class="ms-ph" id="msPh">Vertical take-off</div>
-      <div class="ms-task" id="msTask">—</div>
-      <div class="ms-grid">
-        <div><span>Alt AGL<i class="tag tag-e">Est.</i></span><b id="msAlt">0<small>m</small></b></div>
-        <div><span>Airspeed<i class="tag tag-e">Est.</i></span><b id="msSpd">0<small>m/s</small></b></div>
-        <div><span>Distance<i class="tag tag-t">Target</i></span><b id="msDist">0.0<small>/ 150 km</small></b></div>
-        <div><span>Mission time</span><b id="msEl">00:00:00</b></div>
-        <div><span>Battery<i class="tag tag-e">Est.</i></span><b id="msBat">100<small>%</small></b><div class="ms-bat" id="msBatBar"><i></i></div></div>
-        <div><span>Terrain</span><b id="msGnd">0<small>m AMSL</small></b></div>
-      </div>
-      <div class="ms-extra" id="msExtra"><p><span id="msExL">Head counted</span><b id="msExV">0</b></p><div class="ms-prog"><i id="msExP"></i></div></div>
-    </div>
-
-    <div class="ms-top-r">
-      <div class="seg" role="group" aria-label="Camera"><button class="on" data-cam="follow">Follow</button><button data-cam="overview">Overview</button></div>
-    </div>
-
-    <div class="ms-wps ms-glass" id="msWps"><h4>Mission plan</h4></div>
-
-    <div class="ms-card ms-glass" id="msCard" role="dialog" aria-live="polite"><button class="x" id="msCardX" aria-label="Close">×</button><div id="msCardB"></div></div>
-
-    <div class="ms-bottom ms-glass">
-      <button class="ms-play" id="msPlay" aria-label="Play"><svg viewBox="0 0 16 16" id="msPlayI"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg></button>
-      <div class="ms-tl">
-        <canvas class="ms-strip" id="msStrip" aria-hidden="true"></canvas>
-        <input class="ms-range" id="msRange" type="range" min="0" max="100" step="1" value="0" aria-label="Mission timeline">
-      </div>
-      <div class="ms-right">
-        <div class="ms-time"><b id="msTNow">T+00:00:00</b> / <span id="msTEnd">--:--:--</span></div>
-        <div class="seg" role="group" aria-label="Playback speed"><button class="on" data-spd="1">1×</button><button data-spd="5">5×</button><button data-spd="20">20×</button></div>
-      </div>
-    </div>
-  </div>
-
-  <div class="ms-legend">
-    <span><i></i>Flown path</span><span><i class="pl"></i>Planned route</span><span><i class="ct"></i>Contours, 10 m (50 m bold)</span><span><i class="wt"></i>Mapped dam extent</span><span><i class="cw"></i>Counted head</span>
-  </div>
-  <div class="ms-notes">
-    <p><b>Simulated concept mission.</b> Water levels, headcount, cattle positions, speeds, altitudes, battery and timings are illustrative and generated for this demo. They are not measured results. Playback 1× runs at 20× real time.</p>
-    <p><b>150 km is a Target.</b> It sits beyond the current prototype configuration's Est. range and assumes a future longer-range battery and airframe setup. The mission keeps a ~20% landing reserve (Est.).</p>
-    <p><b>Real places, real data.</b> Dam waypoints are real stock dams south of Charters Towers, Qld, located from DEA Waterbodies (Landsat-derived). Contours come from public elevation tiles. Satellite imagery is loaded live from Esri World Imagery.</p>
-  </div>
-</section>
-</main>
-
-<footer class="footer">
-  <div class="f-top"><a class="wordmark" href="index.html#top"><span class="wm-mark" aria-hidden="true"></span>GEOSPEAR</a><p class="mono">Tailsitter VTOL · Australia</p></div>
-  <p class="f-note">All specifications are prototype values and are indicative only. Values marked Target or Est. are design goals or engineering estimates and are subject to change with flight testing. This mission is a simulation.</p>
-  <p class="f-copy mono">© 2026 GEOSPEAR</p>
-</footer>
-<script>
-(function(){var nav=document.getElementById('nav');function s(){nav.classList.toggle('scrolled',scrollY>30)}addEventListener('scroll',s,{passive:true});s();
-document.getElementById('navToggle').addEventListener('click',function(){var o=nav.classList.toggle('open');this.setAttribute('aria-expanded',o)});})();
-</script>
-<script src="mission/mission.js" defer></script>
-</body>
+<body><p>The mission simulation now lives on the <a href="index.html#mission">GEOSPEAR site</a>.</p></body>
 </html>
