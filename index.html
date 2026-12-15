@@ -15,6 +15,7 @@
 <link rel="preload" as="image" type="image/avif" imagesrcset="img/dark_hero_800.avif 800w, img/dark_hero_1600.avif 1600w, img/dark_hero_2560.avif 2560w" imagesizes="100vw">
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="mission/mission.css">
+<style>.vt-sep{display:inline-block;width:1px;height:20px;background:var(--line2);margin:0 10px;vertical-align:middle}.viewer-tabs .size-seg{vertical-align:middle}.size-note{text-align:center;font-size:12px;color:var(--tx2);margin:-6px 0 12px;letter-spacing:.04em}.viewer-tabs .vt,.size-seg button{white-space:nowrap}@media(max-width:600px){.viewer-tabs{display:flex;flex-wrap:wrap;justify-content:center;border:0;padding:0;gap:8px}.viewer-tabs>.vt{border:1px solid var(--line2)}.vt-sep{display:none}.viewer-tabs .size-seg{flex-basis:auto}}</style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -89,11 +90,14 @@
 </section>
 
 <section class="section viewer-sec" id="viewer360">
-  <div class="sec-head reveal"><p class="kicker mono">02 / 360° Viewer</p><h2>Take it apart with your eyes.</h2><p class="sub">Drag to orbit, scroll or pinch to zoom. Real-time 3D of the P1 prototype design model in production colours.</p></div>
+  <div class="sec-head reveal"><p class="kicker mono">02 / 360° Viewer</p><h2>Take it apart with your eyes.</h2><p class="sub">Drag to orbit, scroll or pinch to zoom. Real-time 3D of the P1 prototype and the full-size C1 concept, shown at true relative scale.</p></div>
   <div class="viewer-tabs reveal" role="tablist">
     <button role="tab" class="vt on" aria-selected="true" data-mode="3d">Real-time 3D</button>
     <button role="tab" class="vt" aria-selected="false" data-mode="spin">Photoreal spin</button>
+    <span class="vt-sep" aria-hidden="true"></span>
+    <div class="seg size-seg" id="sizeSeg" role="group" aria-label="Model size"><button data-size="proto" class="on" aria-pressed="true">Prototype P1</button><button data-size="full" aria-pressed="false">Full-size C1</button></div>
   </div>
+  <p class="size-note mono reveal" id="sizeNote">Prototype P1 · 1.79 m span · as designed</p>
   <div class="viewer dark reveal" id="viewer">
     <canvas id="vcanvas" aria-label="Interactive 3D model of GEOSPEAR"></canvas>
     <div class="spin" id="spin" hidden><canvas id="spinCanvas" aria-label="Photoreal 360 spin of GEOSPEAR. Drag to rotate."></canvas></div>

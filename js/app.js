@@ -36,7 +36,9 @@ lb.addEventListener('touchend',function(e){var dx=e.changedTouches[0].clientX-tx
 
 /* ===== 360 viewer ===== */
 var wrap=$('#viewer'),canvas=$('#vcanvas'),vLoad=$('#vLoad'),vBar=$('#vBar'),vTxt=$('#vLoadTxt');
-var mode='3d',studio='dark',three=null,spinObj=null,visible=false,autoOn=true;
+var mode='3d',studio='dark',three=null,spinObj=null,visible=false,autoOn=true,size='proto';
+var MODELS={proto:'model/geospear.glb',full:'model/geospear_fullscale.glb'},SPINDIR={proto:'spin/',full:'spin-fullscale/'},SIZEBYTES={proto:6061028,full:6479844};
+var SIZENOTE={proto:'Prototype P1 · 1.79 m span · as designed',full:'Full-size C1 · 1.97 m span · concept model (Est.), not yet built'};
 function progress(p,label){vBar.style.width=Math.round(p*100)+'%';vTxt.textContent=label+' · '+Math.round(p*100)+'%'}
 function hasGL(){try{var c=document.createElement('canvas');return !!(window.WebGLRenderingContext&&(c.getContext('webgl2')||c.getContext('webgl')))}catch(e){return false}}
 
@@ -82,38 +84,52 @@ function init3D(){
   var draco=new T.DRACOLoader();draco.setDecoderPath('lib/draco/');draco.setDecoderConfig({type:'wasm'});
   var loader=new T.GLTFLoader();loader.setDRACOLoader(draco);
   progress(0,'Loading model');
-  loader.load('model/geospear.glb',function(gltf){
-    model=gltf.scene;var aniso=renderer.capabilities.getMaxAnisotropy();
-    model.traverse(function(o){if(o.isMesh){o.castShadow=true;o.receiveShadow=false;(Array.isArray(o.material)?o.material:[o.material]).forEach(function(m){if(m.map)m.map.anisotropy=Math.min(8,aniso);if(m.normalMap)m.normalMap.anisotropy=Math.min(8,aniso);m.side=T.DoubleSide})}});
+  var cache={},framed=false;
+  function loadModel(sz){
+    if(model){scene.remove(model);model=null}
+    if(cache[sz]){placeModel(cache[sz]);return}
+    vLoad.classList.remove('done');progress(0,'Loading model');
+  loader.load(MODELS[sz],function(gltf){
+    var mdl=gltf.scene;cache[sz]=mdl;if(sz!==size)return;placeModel(mdl,true);
+  },function(xhr){var tot=xhr.total||SIZEBYTES[sz];progress(Math.min(xhr.loaded/tot,0.99)*0.95,'Loading model')},function(err){vTxt.textContent='Could not load the 3D model. Showing the photoreal spin instead.';console.warn(err);setTimeout(function(){setMode('spin')},1200)});
+  }
+  function placeModel(mdl,fresh){
+    model=mdl;var aniso=renderer.capabilities.getMaxAnisotropy();
+    if(fresh){model.traverse(function(o){if(o.isMesh){o.castShadow=true;o.receiveShadow=false;(Array.isArray(o.material)?o.material:[o.material]).forEach(function(m){if(m.map)m.map.anisotropy=Math.min(8,aniso);if(m.normalMap)m.normalMap.anisotropy=Math.min(8,aniso);m.side=T.DoubleSide})}});
+      var box=new T.Box3().setFromObject(model),c=box.getCenter(new T.Vector3());model.position.sub(c);model.userData.size=box.getSize(new T.Vector3())}
     scene.add(model);
-    var box=new T.Box3().setFromObject(model),c=box.getCenter(new T.Vector3()),s=box.getSize(new T.Vector3()),radius=s.length()/2;
-    model.position.sub(c);
+    var s=model.userData.size,radius=s.length()/2;
     var fy=-s.y/2-0.3;ground.position.y=fy;darkFloor.position.y=fy;blob.position.y=fy+0.002;blob.scale.setScalar(Math.max(s.x,s.z)*0.9);
     key.position.set(-1.2,3.2,1.6);rimA.position.set(-2.5,0.25,-2.6);rimB.position.set(2.5,0.35,-2.4);kick.position.set(2.2,0.2,2.0);
-    var dist=radius*(camera.aspect<1?4.4:3.0);home.pos.set(-1.55,1.05,2.05).normalize().multiplyScalar(dist);
-    controls.maxDistance=radius*7;controls.minDistance=radius*0.5;
-    reset();setStudio();renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;
-    progress(1,'Ready');vLoad.classList.add('done');wrap.dataset.loaded='1';window.__geospearLoaded=true;
-  },function(xhr){var tot=xhr.total||6014828;progress(Math.min(xhr.loaded/tot,0.99)*0.95,'Loading model')},function(err){vTxt.textContent='Could not load the 3D model. Showing the photoreal spin instead.';console.warn(err);setTimeout(function(){setMode('spin')},1200)});
+    if(!framed){framed=true;var r0=radius*1.1;var dist=r0*(camera.aspect<1?4.4:3.0);home.pos.set(-1.55,1.05,2.05).normalize().multiplyScalar(dist);
+    controls.maxDistance=r0*7;controls.minDistance=r0*0.4;reset()}
+    setStudio();renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;
+    progress(1,'Ready');vLoad.classList.add('done');wrap.dataset.loaded='1';wrap.dataset.loadedSize=size;window.__geospearLoaded=true;
+  }
+  loadModel(size);
   function resize(){var w=wrap.clientWidth,h=wrap.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
   new ResizeObserver(resize).observe(wrap);resize();
   renderer.setAnimationLoop(function(){if(!visible||mode!=='3d'||document.hidden)return;controls.update();renderer.render(scene,camera)});
-  three={setStudio:setStudio,reset:reset,controls:controls,renderer:renderer};window.__geospear=three;
+  three={setStudio:setStudio,reset:reset,controls:controls,renderer:renderer,loadModel:loadModel};window.__geospear=three;
 }
 
 /* photoreal spin (pre-rendered frames) */
 function initSpin(){
   if(spinObj)return spinObj;
-  var N=72,cv=$('#spinCanvas'),ctx=cv.getContext('2d'),big=(wrap.clientWidth*(window.devicePixelRatio||1))>1100,dir=big?'spin/1920/':'spin/960/';
-  var frames=new Array(N),loaded=0,f=0,auto=true,dragging=false,lastX=0,acc=0,vel=0,resumeT;
+  var N=72,cv=$('#spinCanvas'),ctx=cv.getContext('2d'),big=(wrap.clientWidth*(window.devicePixelRatio||1))>1100,res=big?'1920/':'960/';
+  var sets={},frames=null,loaded=0,f=0,auto=true,dragging=false,lastX=0,acc=0,vel=0,resumeT;
   function draw(){var im=frames[Math.round(f)%N];if(!im||!im.complete)return;var w=cv.clientWidth,h=cv.clientHeight,d=Math.min(window.devicePixelRatio||1,2);
     if(cv.width!==Math.round(w*d)||cv.height!==Math.round(h*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d)}
     var s=Math.max(cv.width/im.naturalWidth,cv.height/im.naturalHeight)*0.98,iw=im.naturalWidth*s,ih=im.naturalHeight*s;
     if(cv.width/cv.height<1.2){s=cv.width/im.naturalWidth*1.35;iw=im.naturalWidth*s;ih=im.naturalHeight*s}
     ctx.fillStyle='#000';ctx.fillRect(0,0,cv.width,cv.height);ctx.imageSmoothingQuality='high';ctx.drawImage(im,(cv.width-iw)/2,(cv.height-ih)/2,iw,ih);if(ih<cv.height-2){var y1=(cv.height+ih)/2,gb=ctx.createLinearGradient(0,y1-ih*0.3,0,y1);gb.addColorStop(0,'rgba(0,0,0,0)');gb.addColorStop(1,'#000');ctx.fillStyle=gb;ctx.fillRect(0,y1-ih*0.3,cv.width,ih*0.3+1)}}
-  progress(0,'Loading spin');vLoad.classList.remove('done');
-  var order=[];for(var st=12;st>=1;st=st/2|0){for(var i=0;i<N;i+=st)if(order.indexOf(i)<0)order.push(i);if(st===1)break}
-  order.forEach(function(i){var im=new Image();im.decoding='async';im.onload=function(){loaded++;progress(loaded/N,'Loading spin');if(i===0)draw();if(loaded===N){vLoad.classList.add('done');wrap.dataset.spinLoaded='1'}};im.src=dir+(i<10?'0':'')+i+'.webp';frames[i]=im});
+  function loadSet(sz){
+    if(sets[sz]){frames=sets[sz].frames;if(sets[sz].n===N){vLoad.classList.add('done');wrap.dataset.spinLoaded=sz}else vLoad.classList.remove('done');if(spinObj)spinObj.shown=-1;draw();return}
+    var st0={frames:new Array(N),n:0};sets[sz]=st0;frames=st0.frames;progress(0,'Loading spin');vLoad.classList.remove('done');delete wrap.dataset.spinLoaded;
+    var order=[];for(var st=12;st>=1;st=st/2|0){for(var i=0;i<N;i+=st)if(order.indexOf(i)<0)order.push(i);if(st===1)break}
+    order.forEach(function(i){var im=new Image();im.decoding='async';im.onload=function(){st0.n++;if(frames===st0.frames){progress(st0.n/N,'Loading spin');if(spinObj)spinObj.shown=-1}if(st0.n===N&&frames===st0.frames){vLoad.classList.add('done');wrap.dataset.spinLoaded=sz}};im.src=SPINDIR[sz]+res+(i<10?'0':'')+i+'.webp';st0.frames[i]=im});
+  }
+  loadSet(size);
   function nearestLoaded(x){x=((Math.round(x)%N)+N)%N;for(var k=0;k<N;k++){var a=(x+k)%N,b=(x-k+N)%N;if(frames[a].complete&&frames[a].naturalWidth)return a;if(frames[b].complete&&frames[b].naturalWidth)return b}return 0}
   var last=performance.now();
   function loop(t){var dt=Math.min(t-last,50);last=t;if(visible&&mode==='spin'&&!document.hidden){
@@ -125,7 +141,7 @@ function initSpin(){
   function up(){if(!dragging)return;dragging=false;resumeT=setTimeout(function(){auto=true},4000)}
   cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
   addEventListener('resize',function(){spinObj.shown=-1});
-  spinObj={shown:-1};requestAnimationFrame(loop);return spinObj;
+  spinObj={shown:-1,loadSet:loadSet};requestAnimationFrame(loop);return spinObj;
 }
 function hint(on){$('#vHint').style.opacity=on?1:0}
 function setMode(m){mode=m;$$('.vt').forEach(function(b){var on=b.dataset.mode===m;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});
@@ -135,6 +151,9 @@ function setMode(m){mode=m;$$('.vt').forEach(function(b){var on=b.dataset.mode==
 function start3D(){if(!three){if(hasGL()&&window.THREE)init3D();else{vTxt.textContent='3D needs WebGL. Showing the photoreal spin.';setMode('spin')}}}
 $$('.vt').forEach(function(b){b.addEventListener('click',function(){setMode(b.dataset.mode)})});
 $('#studioSeg').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;studio=b.dataset.studio;$$('#studioSeg button').forEach(function(x){x.classList.toggle('on',x===b)});wrap.classList.toggle('white',studio==='white');wrap.classList.toggle('dark',studio==='dark');if(three){three.setStudio();three.renderer.shadowMap.needsUpdate=true}});
+$('#sizeSeg').addEventListener('click',function(e){var b=e.target.closest('button');if(!b||b.dataset.size===size)return;size=b.dataset.size;
+  $$('#sizeSeg button').forEach(function(x){var on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)});$('#sizeNote').textContent=SIZENOTE[size];
+  if(three)three.loadModel(size);if(spinObj)spinObj.loadSet(size)});
 $('#vRot').addEventListener('click',function(){autoOn=!autoOn;this.setAttribute('aria-pressed',autoOn);if(three)three.controls.autoRotate=autoOn});
 $('#vReset').addEventListener('click',function(){three&&three.reset()});
 $('#vFs').addEventListener('click',function(){
